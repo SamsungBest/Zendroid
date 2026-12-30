@@ -35,7 +35,7 @@ The ThinkPad X1 Tablet Gen 3 (`nmb271`) was the legacy Android 11 bring-up targe
 
 ## Try Zendroid
 
-Check [GitHub Releases](https://github.com/SamsungBest/Zendroid/releases) for published images and target-specific notes. The Android 16 source tree includes [Live USB tools](https://github.com/Project-Zendroid/device-intel-build/tree/zendroid16/live_usb) for packaging and flashing a UEFI-bootable build.
+~~Check [GitHub Releases](https://github.com/SamsungBest/Zendroid/releases) for published images and target-specific notes.~~ The Android 16 source tree includes [Live USB tools](https://github.com/Project-Zendroid/device-intel-build/tree/zendroid16/live_usb) for packaging and flashing a UEFI-bootable build.
 
 The Live USB flasher requires Linux, Python 3, and a USB drive with 512-byte logical sectors and at least 8 GiB of actual capacity. Follow the instructions for your package and preview the target with `--dry-run`. **Flashing erases the selected USB drive.**
 

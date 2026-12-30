@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="zendroid" fetch="https://github.com/Project-Zendroid/" />
+  <remote name="zendroid-personal" fetch="https://github.com/SamsungBest/" />
+  <remove-project name="platform/build" path="build/make" />
+  <project name="platform_build" path="build/make" revision="refs/heads/zendroid16" groups="pdk,sysui-studio" remote="zendroid">
+    <linkfile dest="build/CleanSpec.mk" src="CleanSpec.mk" />
+    <linkfile dest="build/buildspec.mk.default" src="buildspec.mk.default" />
+    <linkfile dest="build/core" src="core" />
+    <linkfile dest="build/envsetup.sh" src="envsetup.sh" />
+    <linkfile dest="build/target" src="target" />
+    <linkfile dest="build/tools" src="tools" />
+  </project>
+  <remove-project name="platform/build/release" path="build/release" />
+  <project name="platform_build_release" path="build/release" revision="refs/heads/zendroid16" groups="pdk,sysui-studio,tradefed" remote="zendroid" />
+  <extend-project name="device-intel-build" path="device/intel/build" remote="zendroid" revision="refs/heads/zendroid16" />
+  <extend-project name="device-intel-common" path="device/intel/common" remote="zendroid" revision="refs/heads/zendroid16" />
+  <extend-project name="device-androidia" path="device/intel/project-celadon" remote="zendroid" revision="refs/heads/zendroid16" />
+  <extend-project name="device-intel-sepolicy" path="device/intel/sepolicy" remote="zendroid" revision="refs/heads/zendroid16" />
+  <remove-project name="platform/frameworks/base" path="frameworks/base" />
+  <project name="platform_frameworks_base_zendroid" path="frameworks/base" revision="refs/heads/zendroid16" groups="pdk-cw-fs,pdk-fs,sysui-studio" remote="zendroid" />
+  <remove-project name="platform/frameworks/native" path="frameworks/native" />
+  <project name="platform_frameworks_native" path="frameworks/native" revision="refs/heads/zendroid16" groups="pdk" remote="zendroid" />
+  <remove-project name="platform/hardware/interfaces" path="hardware/interfaces" />
+  <project name="platform_hardware_interfaces" path="hardware/interfaces" revision="refs/heads/zendroid16" groups="pdk,sysui-studio" remote="zendroid" />
+  <extend-project name="external-mesa" path="hardware/intel/external/mesa3d-intel" remote="zendroid" revision="refs/heads/zendroid16" />
+  <extend-project name="kernelflinger" path="hardware/intel/kernelflinger" remote="zendroid" revision="refs/heads/zendroid16" />
+  <extend-project name="sensor-mediation" path="hardware/intel/sensors/mediation" remote="zendroid" revision="refs/heads/zendroid16" />
+  <extend-project name="linux-intel-lts" path="kernel/linux-intel-lts2024" remote="zendroid" revision="refs/heads/zendroid16" />
+  <remove-project name="platform/packages/modules/adb" path="packages/modules/adb" />
+  <project name="platform_packages_modules_adb" path="packages/modules/adb" revision="refs/heads/zendroid16" groups="pdk" remote="zendroid" />
+  <remove-project name="platform/packages/modules/Wifi" path="packages/modules/Wifi" />
+  <project name="platform_packages_modules_Wifi" path="packages/modules/Wifi" revision="refs/heads/zendroid16" groups="pdk-cw-fs,pdk-fs,sysui-studio" remote="zendroid" />
+  <remove-project name="platform/system/core" path="system/core" />
+  <project name="platform_system_core" path="system/core" revision="refs/heads/zendroid16" groups="pdk" remote="zendroid" />
+  <extend-project name="MediaSDK_C2" path="vendor/intel/mediasdk_c2" remote="zendroid" revision="refs/heads/zendroid16" />
+  <extend-project name="vendor-intel-utils-vertical-iot" path="vendor/intel/utils_vertical" remote="zendroid" revision="refs/heads/zendroid16" />
+  <remove-project name="device-androidia-mixins" path="device/intel/mixins" />
+  <project name="zendroid-mixins" path="device/intel/mixins" remote="zendroid-personal" revision="refs/heads/zendroid16" />
+  <remove-project name="vendor-hardware-interfaces" path="vendor/intel/hardware/interfaces" />
+  <project name="zendroid-hardware-interfaces" path="vendor/intel/hardware/interfaces" remote="zendroid-personal" revision="refs/heads/zendroid16" />
+</manifest>

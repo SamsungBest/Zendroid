@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <include name="manifests/celadon-a16.xml" />
+  <include name="manifests/zendroid-projects.xml" />
+  <include name="manifests/gapps.xml" />
+</manifest>

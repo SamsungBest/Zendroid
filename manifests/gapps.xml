@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- This project supplies build integration. Prepare the APK archive separately. -->
+  <project name="zendroid-avd-gapps" path="vendor/google/gapps" remote="zendroid-personal" revision="refs/heads/main" />
+</manifest>

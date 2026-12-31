@@ -1,5 +1,7 @@
 # Project Zendroid
 
+<img src="./assets/zendroid-logo.png" alt="Zendroid logo" width="560">
+
 **Native Android for x86_64 PCs, laptops, and tablets, built on AOSP and Project Celadon.**
 
 Zendroid brings the Android device architecture to PC hardware. It uses Android’s standard partition layout, a UEFI Android bootloader, and a slot-aware update stack as the foundation for a Pixel-like tablet experience or GoogleBook's desktop experience on real tablets and desktops.
@@ -33,11 +35,28 @@ The generic targets are a starting point for additional hardware. Check graphics
 
 The ThinkPad X1 Tablet Gen 3 (`nmb271`) was the legacy Android 11 bring-up target. See the [NMB271 validation report](Project_Zendroid_NMB271_Validation_Report.pdf) for  earlier work.
 
-## Try Zendroid
+## Try or Install Zendroid
+
+### Try Zendroid from a Live USB
 
 ~~Check [GitHub Releases](https://github.com/SamsungBest/Zendroid/releases) for published images and target-specific notes.~~ The Android 16 source tree includes [Live USB tools](https://github.com/Project-Zendroid/device-intel-build/tree/zendroid16/live_usb) for packaging and flashing a UEFI-bootable build.
 
 The Live USB flasher requires Linux, Python 3, and a USB drive with 512-byte logical sectors and at least 8 GiB of actual capacity. Follow the instructions for your package and preview the target with `--dry-run`. **Flashing erases the selected USB drive.**
+
+After flashing, choose the USB drive from your PC's UEFI boot menu to try Zendroid.
+
+### Install Zendroid on an NVMe drive
+
+1. Use the Zendroid installer image for your build target. If it comes in an archive, extract the `*-flashfile-*.iso`. Write the ISO directly to a spare USB drive in raw image mode, then start it from the PC's UEFI boot menu. **Writing the image erases the USB drive.**
+2. If the installer lists multiple NVMe drives, enter the number of the target drive and press **Enter**. Check its model, capacity, and serial number suffix before proceeding.
+3. Choose an installation mode.
+   - **Use unallocated space.** Prepare one contiguous block of unallocated space **larger than 64 GiB** on a GPT disk. Enter the number of a region marked **Available**, press **Enter**, review the layout, and press **Y** to confirm. This mode keeps existing partitions.
+   - **Erase the entire disk.** On a drive of **64 GiB or larger**, enter **0** and press **Enter**. Press **Y** at the first warning, then type `ERASE` in uppercase and press **Enter** at the final warning. **This removes every partition, operating system, and file on the selected drive.**
+4. When **Installation Complete** appears, press any key to return to the menu. Press **Esc** to reboot, remove the installer USB, and boot from the installed NVMe drive.
+
+![Zendroid Installer showing existing partitions and an available 87.72 GiB region](./assets/zendroid-installer.png)
+
+*Zendroid Installer running in a UEFI virtual machine.* [View the installation confirmation screen](./assets/zendroid-installer-confirm.png).
 
 ## Build from source
 

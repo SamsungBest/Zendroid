@@ -4,9 +4,18 @@
 
 **Native Android for x86_64 PCs, laptops, and tablets, built on AOSP and Project Celadon.**
 
-Zendroid brings the Android device architecture to PC hardware. It uses Android’s standard partition layout, a UEFI Android bootloader, and a slot-aware update stack as the foundation for a Pixel-like tablet experience or GoogleBook's desktop experience on real tablets and desktops.
+Zendroid brings the Android device architecture to PC hardware. It uses Android’s standard partition layout, a UEFI Android bootloader, and a slot-aware update stack as the foundation for a tablet experience or desktop experience on real tablets and desktops.
 
-[Build from source](#build-from-source) · [Devices](#devices) · [Releases](https://github.com/SamsungBest/Zendroid/releases) · [Report an issue](https://github.com/SamsungBest/Zendroid/issues)
+[Demonstration](#zendroid-in-action) · [Features](#features) · [Partition layout](#android-partition-layout) · [Devices](#devices) · [Installation](#try-or-install-zendroid) · [Build from source](#build-from-source) · [Releases](https://github.com/SamsungBest/Zendroid/releases) · [Issues](https://github.com/SamsungBest/Zendroid/issues)
+
+## Zendroid in action
+
+| Dell Latitude 7350 Detachable | HP ZBook Studio G9 |
+| :---: | :---: |
+| [![Dell tablet running Zendroid with the Latitude 7350 Detachable model and Android 16 visible in Settings](./assets/zendroid-latitude-7350.jpg)](./assets/zendroid-latitude-7350.jpg) | [![HP mobile workstation running Zendroid with Android 16, a mouse pointer, and the taskbar visible](./assets/zendroid-zbook-studio-g9.jpg)](./assets/zendroid-zbook-studio-g9.jpg) |
+| Tablet Version | Desktop Version |
+
+Both photos show **Settings → About tablet** on physical hardware. The Dell tablet uses gesture navigation. The HP shows the Android taskbar and three-button navigation. Select either photo for a closer look.
 
 ## Why Celadon?
 
@@ -16,11 +25,97 @@ That foundation gives Zendroid standard boundaries for platform and device work,
 
 ## Features
 
-- **Standard Android partition layout.** &nbsp;Zendroid contains multiple partitions on an installed hard disk. Dedicated `boot`, `vendor_boot`, and `vbmeta` partitions sit alongside a dynamic `super` partition containing logical images such as `system`, `vendor`, `product`, `odm`, and kernel module partitions. The layout gives platform code, hardware support, product customizations, and user data distinct places on disk.
-- **Project Treble and seamless A/B update support.** &nbsp;Zendroid fully supports Project Treble. Treble keeps the framework and vendor implementation behind defined interfaces. The Android update stack can stage an update in the background and activate it on reboot. Virtual A/B uses snapshots for dynamic partitions, while boot slot metadata supports fallback if the updated system fails to boot. Public update availability and validation depend on the build and target.
-- **Full Android bootloader on UEFI.** &nbsp;Instead of GRUB on traditional Android-x86 distributions, Zendroid boots up with a complete bootloader, formally [Kernelflinger](https://github.com/Project-Zendroid/kernelflinger/tree/zendroid16). It loads Android boot images, manages boot slots and retry state, and provides bootloader Fastboot. The build integrates Android Verified Boot (AVB) metadata and a verification path. Development builds use test signing keys. Production boot integrity depends on release signing and the device’s enforcement policy.
-- **Pixel-like experience.** &nbsp;The tablet version, which originally targeted for Latitude 7350 Detachable, builds integrate Pixel Launcher and selected Pixel features through the separate GApps package. Zendroid also provides a general-purpose PC target alongside its tablet configuration.
-- **Hardware integration for real PCs.** &nbsp;Zendroid adapts the Intel Linux 6.12 LTS kernel, Android HALs, and device configuration for laptop and tablet hardware. Work includes a smart thermal and CPU frequency scheduling system, HDA and SoundWire audio, graphics and video acceleration, sensors, and DMI-based device identification. Coverage varies by model.
+- **Standard Android partition layout.** The current installer creates 17 GPT partitions, with separate space for boot images, the operating system, and user data. [Explore the partition layout](#android-partition-layout).
+- **Project Treble and seamless updates.** Treble defines the interfaces between the Android framework and vendor software. Virtual A/B lets Android stage updates in the background and switch slots at reboot. OTA availability and testing vary by build and device.
+
+![System Information with Project Treble Support](./assets/Zendroid_System_Specs.png)
+<p align="center"><em>System Information with Project Treble Support</em></p>
+
+- **Full Android bootloader on UEFI.** [Kernelflinger](https://github.com/Project-Zendroid/kernelflinger/tree/zendroid16) loads Android boot images, tracks boot attempts, selects slots, and provides Fastboot. Zendroid builds include Android Verified Boot (AVB) metadata. Development images use test keys. Boot integrity depends on the signing keys and the device’s verification policy.
+- **Pixel-like tablet experience.** The generic tablet and Dell Latitude 7350 Detachable builds integrate Pixel Launcher and selected Pixel features through the [GApps package](https://github.com/SamsungBest/zendroid-avd-gapps), while future releases will bring the Android desktop user interface into Zendroid desktop variants.  
+
+![Zendroid desktop with Pixel launcher and themed icons](./assets/Zendroid_Desktop_UI.png)
+<p align="center"><em>Zendroid desktop with Pixel launcher and themed icons</em></p>  
+
+![Zendroid quick settings UI matching latest Material 3 Expressive design](./assets/Zendroid_Quicksettings_UI.png)
+<p align="center"><em>Zendroid quick settings UI matching latest Material 3 Expressive design</em></p>  
+
+![Zendroid settings app UI with latest M3e new look](./assets/Zendroid_M3E.png)
+<p align="center"><em>Zendroid settings app UI with latest M3e new look</em></p>  
+
+- **PC hardware integration.** Zendroid adapts the Intel Linux 6.12 LTS kernel and Android hardware abstraction layers (HALs) for battery reporting, temperature-based CPU frequency limits, HDA and SoundWire audio, graphics, video acceleration, and sensors. It also uses DMI data to identify the machine.
+- **Native UEFI installer.** Install alongside an existing operating system in unallocated space on a GPT disk, or dedicate an entire NVMe drive to Zendroid. The installer calculates the space available for user data before you confirm.
+
+![Zendroid native installer, supporting dual-boot or multiple systems.](./assets/zendroid-installer.png)
+<p align="center"><em>Zendroid native installer, supporting dual-boot or multiple systems.</em></p>  
+
+## Android partition layout
+
+The four Android 16 targets share the same disk layout. The installer creates **17 physical partitions** within the selected region. The 16 fixed-size partitions occupy **6,302 MiB** in total, including **6,000 MiB** for `super`. The remaining aligned space goes to `userdata`.
+
+```mermaid
+flowchart TD
+    region["Space allocated to Zendroid"] --> boot["Boot and firmware"]
+    region --> superpart["super · 6,000 MiB"]
+    region --> state["Data and platform state"]
+    boot --> firmware["bootloader · bootloader2"]
+    boot --> slots["Slots A and B<br/>boot · vendor_boot<br/>vbmeta · acpio"]
+    superpart --> os["Android images<br/>system · vendor<br/>product · odm"]
+    superpart --> modules["Kernel modules<br/>system_dlkm<br/>vendor_dlkm · odm_dlkm"]
+    state --> data["userdata<br/>Remaining space"]
+    state --> other["misc · metadata<br/>persistent · teedata<br/>config"]
+```
+
+<details>
+<summary>View all 17 GPT partitions in disk order</summary>
+
+| # | GPT label | Size | Purpose |
+| ---: | --- | ---: | --- |
+| 1 | `bootloader` | 33 MiB | EFI System Partition containing Kernelflinger |
+| 2 | `bootloader2` | 33 MiB | Secondary bootloader partition |
+| 3 | `boot_a` | 45 MiB | Android boot image for slot A |
+| 4 | `boot_b` | 45 MiB | Android boot image for slot B |
+| 5 | `misc` | 1 MiB | Communication between Android and the bootloader |
+| 6 | `metadata` | 64 MiB | Storage and encryption metadata |
+| 7 | `acpio_a` | 2 MiB | ACPI overlay for slot A |
+| 8 | `acpio_b` | 2 MiB | ACPI overlay for slot B |
+| 9 | `super` | 6,000 MiB | Shared space for dynamic partitions |
+| 10 | `userdata` | Remaining | Apps, settings, and personal files |
+| 11 | `persistent` | 1 MiB | Persistent platform data |
+| 12 | `teedata` | 32 MiB | Reserved storage for the trusted execution environment |
+| 13 | `vbmeta_a` | 2 MiB | AVB metadata for slot A |
+| 14 | `vbmeta_b` | 2 MiB | AVB metadata for slot B |
+| 15 | `vendor_boot_a` | 16 MiB | Vendor boot image for slot A |
+| 16 | `vendor_boot_b` | 16 MiB | Vendor boot image for slot B |
+| 17 | `config` | 8 MiB | Platform configuration |
+
+[GPT layout in the device tree](https://github.com/Project-Zendroid/device-androidia/blob/zendroid16/zendroid_tablet/gpt.ini)
+
+</details>
+
+### Dynamic partitions
+
+A PC partition manager shows a single `super` partition. Android manages seven logical partitions inside it and can resize them during updates without rewriting the disk’s GPT.
+
+| Logical partition | Contents |
+| --- | --- |
+| `system` | Android operating system and framework |
+| `vendor` | Hardware abstraction layers and vendor software |
+| `product` | Product-specific apps and customizations |
+| `odm` | Device-specific hardware configuration |
+| `system_dlkm` | System kernel modules |
+| `vendor_dlkm` | Vendor kernel modules |
+| `odm_dlkm` | Device-specific kernel modules |
+
+[Dynamic partition configuration](https://github.com/Project-Zendroid/device-androidia/blob/zendroid16/zendroid_tablet/BoardConfig.mk)
+
+### How Virtual A/B works
+
+Why does a two-slot system have only one `super` partition? [Virtual A/B](https://source.android.com/docs/core/ota/virtual_ab) keeps separate copies of boot-critical images and uses snapshots for changes to the logical partitions.
+
+1. While Android is running, the update engine writes new boot images to the inactive slot and stages changes to dynamic partitions in snapshots.
+2. At reboot, Kernelflinger selects the updated slot. If it fails to boot after the allowed attempts, the bootloader can fall back to the previous slot.
+3. Once Android marks the new boot successful, it merges the snapshots into the underlying logical partitions.
 
 ## Devices
 
